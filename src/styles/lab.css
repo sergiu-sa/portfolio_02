@@ -9,6 +9,35 @@
   --lab-blue: #3b82f6;
   /* small blue text: the stage's light pool can sit behind it, where #3b82f6 falls below AA */
   --lab-blue-ink: #60a5fa;
+  --lab-step: #a6aaa4;
+  --lab-step-text: #949993;
+  --lab-step-on-text: #b9bdb7;
+  --lab-coil: #4c514b;
+  --lab-coil-edge: #3d403c;
+  --lab-phone-depth:
+    inset 0 0 0 1px #3a3c3a, inset 0 2px 0 rgba(255, 253, 244, 0.16),
+    0 2px 4px rgba(0, 0, 0, 0.85), 0 34px 44px -18px rgba(0, 0, 0, 0.95),
+    0 80px 110px -34px rgba(0, 0, 0, 0.95);
+  --lab-lamp: rgba(255, 240, 212, 0.17);
+  --lab-lamp-fall: rgba(255, 240, 212, 0.07);
+}
+/* lights on: the tap scene sits on the lit stage, so its text and lines turn to ink */
+:root[data-theme='light'] .lab-tap {
+  --lab-line: rgba(20, 22, 20, 0.16);
+  --lab-ink: #131512;
+  --lab-mute: #4d524b;
+  --lab-blue: #2563eb;
+  --lab-blue-ink: #1e40af;
+  --lab-step: #4a4f48;
+  --lab-step-text: #4d524b;
+  --lab-step-on-text: #2c302b;
+  --lab-coil: #a9aea7;
+  --lab-coil-edge: #a3a8a1;
+  --lab-phone-depth:
+    inset 0 0 0 1px #3a3c3a, 0 40px 70px -30px rgba(24, 30, 40, 0.45),
+    0 12px 24px -12px rgba(24, 30, 40, 0.35);
+  --lab-lamp: transparent;
+  --lab-lamp-fall: transparent;
 }
 
 /* device frame */
@@ -17,10 +46,7 @@
   padding: 2.6%;
   background: #1d1e1d;
   border-radius: 15% / 7%;
-  box-shadow:
-    inset 0 0 0 1px #3a3c3a,
-    0 40px 70px -30px rgba(0, 0, 0, 0.75),
-    0 12px 24px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--lab-phone-depth);
 }
 .lab-phone > img {
   grid-area: 1 / 1;
@@ -36,12 +62,12 @@
 }
 .lab-sticker__edge {
   fill: none;
-  stroke: #3d403c;
+  stroke: var(--lab-coil-edge);
   stroke-width: 1;
 }
 .lab-sticker__turn {
   fill: none;
-  stroke: #4c514b;
+  stroke: var(--lab-coil);
   stroke-width: var(--w0);
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -54,7 +80,7 @@
 .lab-sticker__lead,
 .lab-sticker__bridge {
   fill: none;
-  stroke: #4c514b;
+  stroke: var(--lab-coil);
   stroke-width: 2.2;
   stroke-linecap: round;
 }
@@ -72,16 +98,12 @@
 
 .lab-tap {
   position: relative;
-  /* full bleed out of the deck, with no ground of its own: the stage's grain,
-     light and vignette run through it, so it reads as the page's own black */
+  /* full bleed out of the deck, with no ground of its own: the stage's lamp,
+     edges and grain run through it, so it sits on the page's own stage */
   width: 100vw;
   margin-left: calc(50% - 50vw);
   color: var(--lab-ink);
   font-family: var(--font-lab);
-}
-/* lights on: the stage turns white, so the scene keeps taplog's dark ground under its light text */
-:root[data-theme='light'] .lab-tap {
-  background: var(--lab-ground);
 }
 .lab-tap__pin {
   position: relative;
@@ -136,13 +158,13 @@
 .lab-tap__steps b {
   font-weight: 700;
   font-size: 17px;
-  color: #a6aaa4;
+  color: var(--lab-step);
   transition: color 0.3s ease;
 }
 .lab-tap__steps span {
   font-size: 15px;
   line-height: 1.4;
-  color: #8d928c;
+  color: var(--lab-step-text);
   transition: color 0.3s ease;
 }
 .lab-tap__steps li.is-on::before {
@@ -152,7 +174,7 @@
   color: var(--lab-ink);
 }
 .lab-tap__steps li.is-on span {
-  color: #b9bdb7;
+  color: var(--lab-step-on-text);
 }
 
 /* the scene: positions are % of the scene's width, as the motion reads them */
@@ -160,6 +182,18 @@
   position: relative;
   height: min(84vh, 760px);
   min-height: 460px;
+}
+/* the lamp lights the table under the phone, so its dark shadow has light to fall on */
+.lab-tap__scene::before {
+  content: '';
+  position: absolute;
+  inset: -12% -8%;
+  background: radial-gradient(
+    closest-side at 48% 60%,
+    var(--lab-lamp),
+    var(--lab-lamp-fall) 55%,
+    transparent
+  );
 }
 .lab-tap__sticker {
   position: absolute;
