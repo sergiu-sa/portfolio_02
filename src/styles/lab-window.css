@@ -37,6 +37,9 @@
   overflow: hidden;
   color: var(--paper);
   text-decoration: none;
+  /* sideways swipes go to the window; the page keeps scroll and pinch-zoom. No
+     pan-y fallback: a browser without pinch-zoom drops this line and keeps zoom */
+  touch-action: pan-y pinch-zoom;
 }
 .lab-window canvas,
 .lab-window__still,
@@ -48,8 +51,6 @@
 }
 .lab-window canvas {
   display: block;
-  /* a sideways swipe changes the entry; up and down still scroll the page */
-  touch-action: pan-y;
 }
 .lab-window__still img {
   object-fit: cover;
