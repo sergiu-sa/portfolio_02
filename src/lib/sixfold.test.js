@@ -1,5 +1,9 @@
 import { plotGlyphs, dotSizes } from './sixfold.js';
 
+const points = (g) => [...g.ghost, ...g.lit, ...g.segments.flat()];
+const left = (g) => Math.min(...points(g).map(([x]) => x));
+const top = (g) => Math.min(...points(g).map(([, y]) => y));
+
 describe('plotGlyphs', () => {
   it('plots one group per letter of oltenkS_lab', () => {
     const { glyphs } = plotGlyphs('oltenkS_lab');
@@ -30,6 +34,21 @@ describe('plotGlyphs', () => {
   it('skips characters the glyph data lacks, keeping their space', () => {
     const { glyphs } = plotGlyphs('0ø1');
     expect(glyphs.map((g) => g.index)).toEqual([0, 2]);
+  });
+
+  it("gives a space the face's narrower word gap", () => {
+    const [a, b] = plotGlyphs('a b').glyphs;
+    expect(left(b) - left(a)).toBeCloseTo(5.5 + 3.3, 5);
+  });
+
+  it('breaks lines at a newline, back at the left and one line lower', () => {
+    const { glyphs, viewBox } = plotGlyphs('ab\nab');
+    const [first, , second] = glyphs;
+    expect(glyphs.map((g) => g.index)).toEqual([0, 1, 3, 4]);
+    expect(left(second)).toBeCloseTo(left(first), 5);
+    // a line is the lattice's height plus a gap of about half of it
+    expect(top(second) - top(first)).toBeCloseTo(6.5, 5);
+    expect(viewBox[3]).toBeCloseTo(4.330127 + 6.5 + 1, 5);
   });
 });
 
