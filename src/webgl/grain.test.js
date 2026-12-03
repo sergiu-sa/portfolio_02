@@ -3,6 +3,7 @@ import { initGrain } from './grain.js';
 // A WebGL context that accepts every call and counts the frames drawn.
 function fakeGL({ compiles = true } = {}) {
   const draws = [];
+  const loseContext = vi.fn();
   const gl = new Proxy(
     {},
     {
@@ -10,13 +11,13 @@ function fakeGL({ compiles = true } = {}) {
         if (key === 'drawArrays') return () => draws.push(1);
         if (key === 'getShaderParameter' || key === 'getProgramParameter')
           return () => compiles;
-        if (key === 'getExtension') return () => ({ loseContext() {} });
+        if (key === 'getExtension') return () => ({ loseContext });
         if (typeof key === 'string' && key === key.toUpperCase()) return 0;
         return () => ({});
       },
     },
   );
-  return { gl, draws };
+  return { gl, draws, loseContext };
 }
 
 function canvasWith(gl) {
@@ -167,8 +168,8 @@ describe('initGrain — moving film grain over the stage', () => {
     stop();
   });
 
-  it('lets go of the ticker and the theme on cleanup', async () => {
-    const { gl, draws } = fakeGL();
+  it('lets go of the ticker and the theme on cleanup, but keeps the context for the next mount', async () => {
+    const { gl, draws, loseContext } = fakeGL();
     const canvas = canvasWith(gl);
     const ticker = fakeTicker();
     const stop = initGrain(canvas, { ticker, reduced: false });
@@ -177,6 +178,7 @@ describe('initGrain — moving film grain over the stage', () => {
 
     stop();
     expect(canvas).not.toHaveClass('is-on');
+    expect(loseContext).not.toHaveBeenCalled();
     root.setAttribute('data-theme', 'light');
     await settle();
     root.removeAttribute('data-theme');

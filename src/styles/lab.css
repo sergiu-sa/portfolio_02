@@ -15,11 +15,18 @@
   --lab-coil: #4c514b;
   --lab-coil-edge: #3d403c;
   --lab-phone-depth:
+    inset 0 0 0 1px #3a3c3a, 0 40px 70px -30px rgba(0, 0, 0, 0.75),
+    0 12px 24px -12px rgba(0, 0, 0, 0.5);
+  --lab-lamp: rgba(255, 240, 212, 0.17);
+  --lab-lamp-fall: rgba(255, 240, 212, 0.07);
+}
+/* the deep shadow needs the lamp-lit table under the tap scene's phone; on the
+   gallery's coloured tiles it reads as a dark blot */
+.lab-tap {
+  --lab-phone-depth:
     inset 0 0 0 1px #3a3c3a, inset 0 2px 0 rgba(255, 253, 244, 0.16),
     0 2px 4px rgba(0, 0, 0, 0.85), 0 34px 44px -18px rgba(0, 0, 0, 0.95),
     0 80px 110px -34px rgba(0, 0, 0, 0.95);
-  --lab-lamp: rgba(255, 240, 212, 0.17);
-  --lab-lamp-fall: rgba(255, 240, 212, 0.07);
 }
 /* lights on: the tap scene sits on the lit stage, so its text and lines turn to ink */
 :root[data-theme='light'] .lab-tap {
@@ -188,6 +195,7 @@
   content: '';
   position: absolute;
   inset: -12% -8%;
+  pointer-events: none;
   background: radial-gradient(
     closest-side at 48% 60%,
     var(--lab-lamp),
