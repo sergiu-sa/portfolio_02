@@ -1,5 +1,11 @@
 // A plain device frame. Several shots stack in one cell, so one can cross-fade over another.
-export default function Phone({ shots, className = '', children, ...rest }) {
+export default function Phone({
+  shots,
+  className = '',
+  loading = 'lazy',
+  children,
+  ...rest
+}) {
   return (
     <div className={`lab-phone ${className}`.trim()} {...rest}>
       {children}
@@ -11,7 +17,7 @@ export default function Phone({ shots, className = '', children, ...rest }) {
           data-shot={i}
           width="780"
           height="1688"
-          loading="lazy"
+          loading={loading}
           decoding="async"
         />
       ))}

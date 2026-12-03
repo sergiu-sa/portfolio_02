@@ -217,8 +217,10 @@ export default function LabTap({ item }) {
                 </p>
               </Phone>
             ))}
+            {/* on a phone this screen is the page's largest paint, so it can't wait */}
             <Phone
               className="lab-tap__phone"
+              loading="eager"
               shots={[{ src: scene.before.src, alt: '' }, scene.after]}
             />
           </div>

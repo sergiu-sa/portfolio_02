@@ -40,6 +40,16 @@ describe('LabTap', () => {
     }
   });
 
+  it('loads the main phone up front and the fanned screens lazily', () => {
+    const { container } = renderBand();
+    const main = container.querySelectorAll('.lab-tap__phone img');
+    const fan = container.querySelectorAll('.lab-tap__fan img');
+    expect(main).toHaveLength(2);
+    expect(fan).toHaveLength(item.scene.fan.length);
+    main.forEach((img) => expect(img).toHaveAttribute('loading', 'eager'));
+    fan.forEach((img) => expect(img).toHaveAttribute('loading', 'lazy'));
+  });
+
   it('is a still frame when motion is reduced', () => {
     const { container } = renderBand();
     const band = container.querySelector('.lab-tap');
