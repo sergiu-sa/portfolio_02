@@ -484,6 +484,130 @@ export const evidenceById = Object.fromEntries(
   allEvidence.map((e) => [e.id, e]),
 );
 
+// Lab: personal projects, shown apart from the case files.
+export const labIntro = 'Things I build for myself.';
+
+const tl = '/assets/lab/taplog';
+
+export const lab = [
+  {
+    id: 'taplog',
+    ref: 'L-01',
+    name: 'taplog',
+    year: '2026',
+    status: 'LIVE',
+    line: 'Like tap to pay, but for habits.',
+    steps: [
+      {
+        title: 'A sticker for each habit',
+        text: 'Stick it on the thing you count, like a water bottle.',
+      },
+      {
+        title: 'Hold your phone to it',
+        text: "The phone reads the sticker's link. That's the tap.",
+      },
+      {
+        title: 'Counted',
+        text: 'Water, 6 of 8. Undo stays for two minutes.',
+      },
+      {
+        title: 'And the rest of the app',
+        text: 'Every habit as a coil, a year of days, goals and limits.',
+      },
+    ],
+    scene: {
+      title: 'One tap, one turn',
+      sticker: { target: 8, count: 5 },
+      before: { src: `${tl}/logged-5.webp` },
+      after: {
+        src: `${tl}/logged-6.webp`,
+        alt: 'Logged: Water, 6 of 8 today, 2 to go, with Undo',
+      },
+      fan: [
+        {
+          src: `${tl}/today.webp`,
+          label: 'Today',
+          alt: 'Today: Gym 2 of 3 and Takeaway 1 of 2 this week, each drawn as a coil',
+        },
+        {
+          src: `${tl}/habit-year.webp`,
+          label: "A habit's year",
+          alt: 'The Water page: 5 of 8 today, streaks and a year of daily squares',
+        },
+        {
+          src: `${tl}/new-habit.webp`,
+          label: 'A new habit',
+          alt: 'New habit: a name, a goal or a limit, a target and a colour',
+        },
+      ],
+    },
+    gallery: [
+      {
+        src: `${tl}/logged-6.webp`,
+        alt: 'Logged: Water, 6 of 8 today, with Undo',
+        title: 'Tap a sticker, log a habit',
+        text: 'Water, 6 of 8. One tap, one turn of the coil.',
+        tone: 'blue',
+        device: 'phone',
+      },
+      {
+        src: `${tl}/gym.webp`,
+        alt: 'The Gym page: 2 of 3 this week',
+        title: 'Goals',
+        text: 'Gym, 3 times a week.',
+        tone: 'purple',
+        device: 'phone',
+      },
+      {
+        src: `${tl}/takeaway.webp`,
+        alt: 'The Takeaway page: 1 of 2 this week, close to the limit',
+        title: 'Limits',
+        text: 'Takeaway, 2 a week at most. Over goes red.',
+        tone: 'amber',
+        device: 'phone',
+      },
+      {
+        src: `${tl}/new-habit-light.webp`,
+        alt: 'New habit, light theme: name, goal or limit, target and a row of colours',
+        title: 'Your own habits',
+        text: 'A name, a goal or a limit, a colour.',
+        tone: 'light',
+        device: 'phone',
+      },
+      {
+        src: `${tl}/today-desktop.webp`,
+        alt: 'Today on a laptop: Gym, Takeaway and Water side by side',
+        title: 'On a laptop too',
+        text: 'Today, every habit side by side.',
+        tone: 'black',
+        device: 'laptop',
+      },
+    ],
+    brief: [
+      'taplog is a habit log you feed by tapping NFC stickers. Each habit is a goal (water, 8 a day) or a limit (takeaway, at most 2 a week), counted per day or per week, and drawn as a coil that winds one turn per tap. A sticker holds a link: the phone reads it, the tap is logged, and Undo stays for two minutes. A second tap within 30 seconds counts once. A silent sticker skips the browser, since an iPhone Shortcuts automation sends the tap and shows the count as a notification. A goal that falls behind its pace sends a reminder.',
+      "It runs on Next.js 16 and React 19 on Vercel, with Supabase for Postgres, row-level security, sign-in with an emailed code, and a pg_cron job that sends the reminders through web-push. A sticker's token is 16 random bytes, and the database keeps only its hash. There is no sign-up: it is a personal tool for one person. The code is public under the MIT License, and the guide shows every step from writing a sticker to tapping it.",
+    ],
+    stack: [
+      'Next.js 16',
+      'React 19',
+      'Supabase',
+      'Web Push',
+      'GSAP',
+      'Tailwind CSS 4',
+    ],
+    guide: 'https://taplog-lemon.vercel.app/guide',
+    repo: 'https://github.com/sergiu-sa/taplog',
+    plateImg: `${tl}/today-desktop.webp`,
+    kind: 'App',
+    windowImg: {
+      wide: `${tl}/window-wide.webp`,
+      tall: `${tl}/window-tall.webp`,
+    },
+  },
+];
+
+export const labById = Object.fromEntries(lab.map((l) => [l.id, l]));
+
 // Subject record — about page
 export const favs = {
   sites: ['siteinspire', 'awwwards', 'coolors'],
