@@ -75,6 +75,8 @@ function Panel({ item, ...rest }) {
 // through, and below it one tab per entry (just the entry, while there is one).
 export default function LabSection({ entries }) {
   const [active, setActive] = useState(0);
+  // which way the visitor moved: wrapping past the last tab is still forward
+  const [dir, setDir] = useState(0);
   const [plays, setPlays] = useState(() => entries.map(() => 0));
   const sectionRef = useRef(null);
   const tabsRef = useRef([]);
@@ -83,9 +85,10 @@ export default function LabSection({ entries }) {
   const many = entries.length > 1;
 
   const select = useCallback(
-    (i, focus) => {
+    (i, focus, toward) => {
       if (focus) tabsRef.current[i]?.focus();
       if (i === active) return;
+      setDir(toward ?? Math.sign(i - active));
       setActive(i);
       setPlays((p) => p.map((n, j) => (j === i ? n + 1 : n)));
     },
@@ -94,17 +97,19 @@ export default function LabSection({ entries }) {
 
   const onKeyDown = (e, i) => {
     const last = entries.length - 1;
-    const to = {
-      ArrowRight: i === last ? 0 : i + 1,
-      ArrowDown: i === last ? 0 : i + 1,
-      ArrowLeft: i === 0 ? last : i - 1,
-      ArrowUp: i === 0 ? last : i - 1,
-      Home: 0,
-      End: last,
+    const next = i === last ? 0 : i + 1;
+    const prev = i === 0 ? last : i - 1;
+    const move = {
+      ArrowRight: [next, 1],
+      ArrowDown: [next, 1],
+      ArrowLeft: [prev, -1],
+      ArrowUp: [prev, -1],
+      Home: [0, -1],
+      End: [last, 1],
     }[e.key];
-    if (to === undefined) return;
+    if (!move) return;
     e.preventDefault();
-    select(to, true);
+    select(move[0], true, move[1]);
   };
 
   // one marker for all the tabs, so it can slide from the old tab to the new one
@@ -129,7 +134,7 @@ export default function LabSection({ entries }) {
     const panel = sectionRef.current.querySelector(
       `#lab-panel-${entries[active].id}`,
     );
-    const from = active > before ? 18 : -18;
+    const from = dir > 0 ? 18 : -18;
     panel?.animate?.(
       [
         { opacity: 0, transform: `translateX(${from}px)` },
@@ -137,10 +142,14 @@ export default function LabSection({ entries }) {
       ],
       { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
     );
-  }, [active, entries, many]);
+  }, [active, dir, entries, many]);
 
-  const onSwipe = (dir) =>
-    select(Math.min(entries.length - 1, Math.max(0, active + dir)));
+  const onSwipe = (toward) =>
+    select(
+      Math.min(entries.length - 1, Math.max(0, active + toward)),
+      false,
+      toward,
+    );
 
   return (
     <section
