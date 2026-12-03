@@ -1,1 +1,3 @@
+# the lab's live posters, served from this site so a page can press their keys
+/lab-live/*  https://oltenks-lab.vercel.app/:splat  200
 /*  /index.html  200
