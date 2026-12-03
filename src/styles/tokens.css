@@ -1,5 +1,16 @@
 /* Design tokens. The light-theme palette overrides go in the [data-theme="light"]
    block at the bottom — wired up when the theme toggle ships. */
+
+/* Sixfold Clean, the lab's own face, for its entry names (SIL OFL 1.1, see
+   public/fonts/sixfold/OFL.txt) */
+@font-face {
+  font-family: 'Sixfold Clean';
+  src: url('/fonts/sixfold/SixfoldClean-Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --paper: #ece6d8;
   --paper-2: #e2dbc9;
@@ -29,6 +40,8 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --font-hand: 'Caveat', cursive;
   --font-serif: 'IBM Plex Serif', Georgia, serif;
+  --font-lab: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-six-clean: 'Sixfold Clean', ui-monospace, monospace;
 }
 
 /* Light theme — "lights on" */
