@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { Link } from 'react-router-dom';
 import LabWindow from './LabWindow.jsx';
+import LabLinks from './LabLinks.jsx';
 import SixfoldMark from './SixfoldMark.jsx';
 import { labIntro } from '../data.js';
 
@@ -48,24 +49,7 @@ function Panel({ item, ...rest }) {
             →
           </span>
         </Link>
-        {[
-          ['GUIDE', item.guide],
-          ['CODE', item.repo],
-        ].map(([label, href]) => (
-          <a
-            key={label}
-            className="btn btn--ghost"
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {label}{' '}
-            <span className="arrow" aria-hidden="true">
-              ↗
-            </span>
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        ))}
+        <LabLinks links={item.links} />
       </div>
     </div>
   );
@@ -173,7 +157,12 @@ export default function LabSection({ entries }) {
         <p className="lab-section__intro">{labIntro}</p>
       </div>
 
-      <LabWindow entries={entries} active={active} onSwipe={onSwipe} />
+      <LabWindow
+        entries={entries}
+        active={active}
+        dir={dir}
+        onSwipe={onSwipe}
+      />
 
       {many ? (
         <>

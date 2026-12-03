@@ -60,15 +60,18 @@ describe('LabSection', () => {
       'href',
       '/lab/taplog',
     );
-    for (const [name, href] of [
-      [/guide/i, taplog.guide],
-      [/code/i, taplog.repo],
-    ]) {
-      const link = screen.getByRole('link', { name });
+    for (const { label, href } of taplog.links) {
+      const link = screen.getByRole('link', {
+        name: (name) => name.toLowerCase().startsWith(label.toLowerCase()),
+      });
       expect(link).toHaveAttribute('href', href);
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noreferrer');
       expect(link).toHaveTextContent('(opens in a new tab)');
+      expect(link.querySelector('.arrow')).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
     }
   });
 

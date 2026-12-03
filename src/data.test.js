@@ -152,32 +152,46 @@ describe('home content', () => {
   });
 });
 
+// What every lab entry carries, then what each section of its page reads.
 const LAB_KEYS = [
   'id',
   'ref',
   'name',
   'year',
   'status',
-  'line',
-  'steps',
-  'scene',
-  'gallery',
-  'galleryTitle',
-  'brief',
-  'stack',
-  'guide',
-  'repo',
-  'plateImg',
   'kind',
+  'line',
+  'face',
+  'links',
+  'sections',
+  'plateImg',
   'windowImg',
 ];
+const SECTION_KEYS = {
+  tap: ['steps', 'scene'],
+  gallery: ['galleryTitle', 'gallery'],
+  poster: ['poster'],
+  built: ['brief', 'stack'],
+};
+const POSTER_KEYS = ['title', 'note', 'still', 'live', 'keys'];
 const TONES = ['blue', 'purple', 'amber', 'light', 'black'];
 
+const has = (item, section) => item.sections.includes(section);
+const srcSetFiles = (srcSet) =>
+  srcSet.split(',').map((s) => s.trim().split(' ')[0]);
+
 const labImages = (item) => [
-  item.scene.before.src,
-  item.scene.after.src,
-  ...item.scene.fan.map((f) => f.src),
-  ...item.gallery.map((g) => g.src),
+  ...(has(item, 'tap')
+    ? [
+        item.scene.before.src,
+        item.scene.after.src,
+        ...item.scene.fan.map((f) => f.src),
+      ]
+    : []),
+  ...(has(item, 'gallery') ? item.gallery.map((g) => g.src) : []),
+  ...(has(item, 'poster')
+    ? [item.poster.still.src, ...srcSetFiles(item.poster.still.srcSet)]
+    : []),
   item.plateImg,
   item.windowImg.wide,
   item.windowImg.tall,
@@ -191,14 +205,22 @@ describe('lab schema', () => {
     for (const id of ids) expect(evidenceById[id]).toBeUndefined();
   });
 
-  it('every lab entry carries exactly the keys its pages read', () => {
+  it('every lab entry carries exactly the keys its sections read', () => {
     for (const item of lab) {
-      expect(Object.keys(item).sort(), item.id).toEqual([...LAB_KEYS].sort());
+      expect(item.sections.length, item.id).toBeGreaterThan(0);
+      for (const section of item.sections) {
+        expect(Object.keys(SECTION_KEYS), item.id).toContain(section);
+      }
+      const want = [
+        ...LAB_KEYS,
+        ...item.sections.flatMap((section) => SECTION_KEYS[section]),
+      ];
+      expect(Object.keys(item).sort(), item.id).toEqual(want.sort());
     }
   });
 
-  it('walks through exactly four steps, each with a title and text', () => {
-    for (const item of lab) {
+  it('the tap scene walks through exactly four steps, each with a title and text', () => {
+    for (const item of lab.filter((l) => has(l, 'tap'))) {
       expect(item.steps).toHaveLength(4);
       for (const step of item.steps) {
         expect(step.title).toBeTruthy();
@@ -221,19 +243,62 @@ describe('lab schema', () => {
 
   it('every lab image a reader sees has alt text, and every block a known look', () => {
     for (const item of lab) {
-      const seen = [item.scene.after, ...item.scene.fan, ...item.gallery];
-      for (const shot of seen) expect(shot.alt).toBeTruthy();
-      for (const tile of item.gallery) {
+      const seen = [
+        ...(has(item, 'tap') ? [item.scene.after, ...item.scene.fan] : []),
+        ...(has(item, 'gallery') ? item.gallery : []),
+        ...(has(item, 'poster') ? [item.poster.still] : []),
+      ];
+      for (const shot of seen) expect(shot.alt, item.id).toBeTruthy();
+      for (const tile of has(item, 'gallery') ? item.gallery : []) {
         expect(TONES).toContain(tile.tone);
         expect(['phone', 'laptop']).toContain(tile.device);
       }
     }
   });
 
-  it('links its guide and code over https', () => {
+  it('links out over https, each link a label and an address', () => {
     for (const item of lab) {
-      expect(item.guide).toMatch(/^https:\/\//);
-      expect(item.repo).toMatch(/^https:\/\//);
+      expect(item.links.length, item.id).toBeGreaterThan(0);
+      for (const link of item.links) {
+        expect(Object.keys(link).sort()).toEqual(['href', 'label']);
+        expect(link.label).toBeTruthy();
+        expect(link.href).toMatch(/^https:\/\//);
+      }
+    }
+  });
+
+  it('names each entry in a face its page can draw, with every letter plotted for Sixfold', () => {
+    const glyphs = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'src/lib/sixfold-glyphs.json')),
+    ).glyphs;
+    for (const item of lab) {
+      expect(['schibsted', 'sixfold'], item.id).toContain(item.face);
+      if (item.face !== 'sixfold') continue;
+      for (const ch of item.name.replace(/ /g, '')) {
+        expect(
+          glyphs[ch],
+          `${item.id}: no Sixfold glyph for "${ch}"`,
+        ).toBeTruthy();
+      }
+    }
+  });
+
+  it('runs each poster from this site, with its keys and a still to show first', () => {
+    for (const item of lab.filter((l) => has(l, 'poster'))) {
+      const { poster } = item;
+      expect(Object.keys(poster).sort()).toEqual([...POSTER_KEYS].sort());
+      expect(poster.title).toBeTruthy();
+      expect(poster.note).toBeTruthy();
+      // same origin, through the proxy, so the page can press the sketch's keys
+      expect(poster.live).toMatch(/^\/lab-live\/.+\/$/);
+      expect(poster.still.src).toBeTruthy();
+      const keys = poster.keys.map((k) => k.key);
+      expect(new Set(keys).size).toBe(keys.length);
+      for (const k of poster.keys) {
+        expect(Object.keys(k).sort()).toEqual(['key', 'label']);
+        expect(k.key).toMatch(/^[0-9a-z]$/);
+        expect(k.label).toBeTruthy();
+      }
     }
   });
 
