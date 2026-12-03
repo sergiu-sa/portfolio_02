@@ -1,0 +1,66 @@
+/* sixfold — the lab's dot-and-line marks (SixfoldMark) */
+
+.sixfold {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+.sixfold__ghost {
+  fill: none;
+  stroke: #b3a993;
+  stroke-width: var(--gw, 0.06);
+  transition:
+    fill 0.5s ease,
+    stroke 0.5s ease;
+}
+.sixfold__dot {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sixfold__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--sw, 0.16);
+  stroke-linecap: round;
+  /* pathLength="1" makes one dash the whole line, so the offset draws it */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.sixfold__ghost.is-lit {
+  fill: var(--red);
+  stroke: var(--red);
+}
+
+/* hidden until it plots: ghost points fade in, lit points pop, then the lines draw */
+.sixfold.is-armed .sixfold__ghost {
+  opacity: 0;
+}
+.sixfold.is-armed .sixfold__dot {
+  transform: scale(0);
+}
+.sixfold.is-armed .sixfold__line {
+  stroke-dashoffset: 1;
+}
+.sixfold.is-plotting .sixfold__ghost {
+  transition:
+    opacity 0.35s ease calc(var(--i) * var(--step)),
+    fill 0.5s ease,
+    stroke 0.5s ease;
+}
+.sixfold.is-plotting .sixfold__dot {
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1)
+    calc(var(--i) * var(--step) + 140ms);
+}
+.sixfold.is-plotting .sixfold__line {
+  transition: stroke-dashoffset 0.34s cubic-bezier(0.2, 0.7, 0.2, 1)
+    calc(var(--i) * var(--step) + 230ms + var(--j) * 26ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sixfold__ghost,
+  .sixfold__dot,
+  .sixfold__line {
+    transition: none !important;
+  }
+}

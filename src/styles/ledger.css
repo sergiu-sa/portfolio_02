@@ -30,7 +30,8 @@
   display: flex;
   min-width: 0;
 }
-.roll-card {
+.roll-card,
+.lab-card {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -40,10 +41,12 @@
   color: var(--ink);
   transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.roll-card:hover {
+.roll-card:hover,
+.lab-card:hover {
   transform: translateY(-5px);
 }
-.roll-card:focus-visible {
+.roll-card:focus-visible,
+.lab-card:focus-visible {
   outline: 3px solid var(--red);
   outline-offset: 6px;
 }
@@ -75,7 +78,9 @@
     transform 0.55s ease;
 }
 .roll-card:hover .roll-card__frame img,
-.roll-card:focus-visible .roll-card__frame img {
+.roll-card:focus-visible .roll-card__frame img,
+.lab-card:hover .roll-card__frame img,
+.lab-card:focus-visible .roll-card__frame img {
   filter: grayscale(0) contrast(1.02) brightness(1);
   transform: scale(1.03);
 }
@@ -139,6 +144,19 @@
   overflow-wrap: break-word;
 }
 
+/* lab entries keep their own colours and their own type */
+.lab-card .roll-card__frame img {
+  filter: none;
+}
+.lab-card__name {
+  font-family: var(--font-lab);
+  font-weight: 800;
+  font-size: clamp(32px, 4.2vw, 50px);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  margin-top: 2px;
+}
+
 /* end-of-file mark — the masked-duck mascot fills the last slot */
 .roll-end {
   display: flex;
@@ -176,11 +194,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .roll-card,
+  .lab-card,
   .roll-card__frame img {
     transition: none;
   }
   .roll-card:hover,
-  .roll-card:hover .roll-card__frame img {
+  .lab-card:hover,
+  .roll-card:hover .roll-card__frame img,
+  .lab-card:hover .roll-card__frame img {
     transform: none;
   }
 }

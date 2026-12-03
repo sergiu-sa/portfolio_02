@@ -5,6 +5,7 @@ import FilePage from './pages/FilePage.jsx';
 import RecordPage from './pages/RecordPage.jsx';
 import RequestPage from './pages/RequestPage.jsx';
 import LedgerPage from './pages/LedgerPage.jsx';
+import LabPage from './pages/LabPage.jsx';
 import { initGrain } from './webgl/grain.js';
 import { useInspectCursor } from './hooks/useInspectCursor.js';
 import { MarkerFilter } from './components/primitives.jsx';
@@ -36,6 +37,7 @@ export default function App() {
         <Route path="/request" element={<RequestPage />} />
         <Route path="/ledger" element={<LedgerPage />} />
         <Route path="/file/:id" element={<FilePage />} />
+        <Route path="/lab/:id" element={<LabPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </div>
