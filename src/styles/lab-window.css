@@ -174,6 +174,8 @@
   font-weight: 700;
   font-size: 26px;
   line-height: 1.15;
+  /* a long name breaks into even lines, not one long line and a stray word */
+  text-wrap: balance;
   transition: translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .lab-section__kind {
@@ -215,28 +217,33 @@
   flex-wrap: wrap;
 }
 
-@media (max-width: 760px) {
-  .lab-window {
-    aspect-ratio: 4 / 5;
-    border-width: 6px;
-  }
+/* side by side, a long name runs to four short lines below this width */
+@media (max-width: 1023px) {
   .lab-section__tabs {
     grid-auto-flow: row;
   }
   .lab-section__marker {
     display: none;
   }
-  .lab-section__tab {
-    min-height: 64px;
-  }
   .lab-section__tab[aria-selected='true'] {
     border-top-color: var(--red);
   }
-  .lab-section__num {
-    width: 60px;
+}
+
+@media (max-width: 760px) {
+  .lab-window {
+    aspect-ratio: 4 / 5;
+    border-width: 6px;
   }
+  .lab-section__tab {
+    min-height: 64px;
+  }
+  .lab-section__num {
+    width: 52px;
+  }
+  /* small enough that "the symmetry" fits one line, from a 360 px phone up */
   .lab-section__name {
-    font-size: 22px;
+    font-size: clamp(16px, 4.8vw, 19px);
   }
   .lab-section__panel {
     flex-direction: column;
