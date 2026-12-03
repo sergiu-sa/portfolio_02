@@ -107,8 +107,7 @@ export default function LabSection({ entries }) {
     select(to, true);
   };
 
-  // each tab is as wide as its name, so the marker measures the selected one,
-  // again on resize and once the web font has loaded
+  // one marker for all the tabs, so it can slide from the old tab to the new one
   useLayoutEffect(() => {
     if (!many) return;
     const place = () => {
@@ -119,7 +118,6 @@ export default function LabSection({ entries }) {
     };
     place();
     window.addEventListener('resize', place);
-    document.fonts?.ready.then(place);
     return () => window.removeEventListener('resize', place);
   }, [active, many]);
 
