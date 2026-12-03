@@ -118,7 +118,7 @@ export default function LabPage() {
         >
           <div className="plate-head">
             <h2 className="section-title" id="lab-gallery-title">
-              Inside the app
+              {item.galleryTitle}
             </h2>
             <span className="kicker">
               {item.ref} · {pad(item.gallery.length)} SCREENS

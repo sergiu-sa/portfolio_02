@@ -46,6 +46,20 @@ describe('LabPage', () => {
     expect(steps).toHaveLength(4);
   });
 
+  it('titles the gallery from the entry', () => {
+    const was = item.galleryTitle;
+    // another entry's title, swapped in for one render
+    item.galleryTitle = 'Inside the poster';
+    try {
+      renderAt('/lab/taplog');
+      expect(
+        screen.getByRole('heading', { level: 2, name: 'Inside the poster' }),
+      ).toBeInTheDocument();
+    } finally {
+      item.galleryTitle = was;
+    }
+  });
+
   it('captions every gallery block', () => {
     renderAt('/lab/taplog');
     for (const tile of item.gallery) {

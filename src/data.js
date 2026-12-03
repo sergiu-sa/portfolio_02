@@ -541,6 +541,7 @@ export const lab = [
         },
       ],
     },
+    galleryTitle: 'Inside the app',
     gallery: [
       {
         src: `${tl}/logged-6.webp`,

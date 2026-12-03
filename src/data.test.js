@@ -162,6 +162,7 @@ const LAB_KEYS = [
   'steps',
   'scene',
   'gallery',
+  'galleryTitle',
   'brief',
   'stack',
   'guide',
