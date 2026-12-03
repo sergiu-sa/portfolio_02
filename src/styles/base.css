@@ -41,12 +41,36 @@ body {
   border: 0;
 }
 
-/* stage — dark surface + WebGL canvas */
+/* stage — the lamp-lit surface the documents lie on, moving grain over it */
 .page {
   position: relative;
   min-height: 100vh;
   background: var(--stage);
 }
+/* fixed and painted once, so scrolling never repaints it, and it is the whole
+   stage when WebGL can't run. The SVG noise is the still grain. */
+.page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2 0 0 0 -0.5 2 0 0 0 -0.5 2 0 0 0 -0.5 0 0 0 0 0.065'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+      0 0 / 220px 220px,
+    radial-gradient(
+      farthest-corner at 50% 50%,
+      transparent 38%,
+      var(--lamp-edge) 100%
+    ),
+    radial-gradient(
+      ellipse 52% 62% at 50% 56%,
+      var(--lamp) 0%,
+      var(--lamp-fall) 40%,
+      transparent 100%
+    ),
+    var(--stage);
+}
+/* grain.js adds .is-on only while it draws */
 .stage-gl {
   position: fixed;
   inset: 0;
@@ -54,12 +78,11 @@ body {
   height: 100%;
   z-index: 0;
   display: block;
-  /* dead/lost WebGL context falls back to the stage colour, not opaque white */
-  background: var(--stage);
-}
-/* lights on: the grain paints a dark surface, so hide it to reveal the white stage */
-:root[data-theme='light'] .stage-gl {
   opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.stage-gl.is-on {
+  opacity: 1;
 }
 .stage {
   position: relative;
