@@ -59,12 +59,9 @@
   background: var(--paper);
   color: var(--ink);
   padding: clamp(22px, 4vw, 52px);
-  border: 1px solid #000;
+  border: 1px solid var(--sheet-edge);
   overflow: hidden;
-  box-shadow:
-    0 2px 0 rgba(0, 0, 0, 0.5),
-    0 50px 90px -30px rgba(0, 0, 0, 0.85),
-    0 22px 48px -24px rgba(0, 0, 0, 0.65);
+  box-shadow: var(--sheet-rim), var(--sheet-depth);
 }
 .sheet::before {
   /* paper fibre grain */
@@ -152,7 +149,10 @@ body.has-lens * {
   padding: 0 0.45em;
 }
 
+/* positioned: the sheets are, so their shadows would otherwise paint over it */
 .motto-strip {
+  position: relative;
+  z-index: 1;
   text-align: center;
   padding: clamp(10px, 2.4vh, 24px) 0;
 }
@@ -163,6 +163,11 @@ body.has-lens * {
   background: #08080b;
   padding: 8px 20px;
   border-block: 1px solid rgba(196, 21, 43, 0.45);
+  box-shadow: var(--strip-depth);
+}
+/* --red is only 3.3:1 on the strip's black */
+.motto-strip .motto__dash {
+  color: var(--red-2);
 }
 
 @media (max-width: 860px) {
