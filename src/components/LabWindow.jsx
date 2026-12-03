@@ -126,9 +126,13 @@ export default function LabWindow({ entries, active, dir = 0, onSwipe }) {
     const link = linkRef.current;
     let startX = null;
     let swiped = false;
+    // a browser may send no click after a swipe, so any new press clears it
     const down = (e) => {
+      swiped = false;
       if (e.pointerType !== 'touch') return;
       startX = e.clientX;
+    };
+    const key = () => {
       swiped = false;
     };
     const up = (e) => {
@@ -152,11 +156,13 @@ export default function LabWindow({ entries, active, dir = 0, onSwipe }) {
     link.addEventListener('pointerup', up);
     link.addEventListener('pointercancel', cancel);
     link.addEventListener('click', click);
+    link.addEventListener('keydown', key);
     return () => {
       link.removeEventListener('pointerdown', down);
       link.removeEventListener('pointerup', up);
       link.removeEventListener('pointercancel', cancel);
       link.removeEventListener('click', click);
+      link.removeEventListener('keydown', key);
     };
   }, []);
 
