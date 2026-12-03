@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Chrome from '../components/Chrome.jsx';
 import CustodyFooter from '../components/CustodyFooter.jsx';
 import { MottoStrip } from '../components/Motto.jsx';
-import { allEvidence } from '../data.js';
+import { allEvidence, lab } from '../data.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -118,6 +118,51 @@ export default function LedgerPage() {
                   No further exhibits on record
                 </span>
               </li>
+            </ul>
+          </section>
+
+          <section
+            className="sheet"
+            aria-labelledby="ledger-lab-title"
+            data-reveal
+          >
+            <div className="plate-head">
+              <h2 className="section-title" id="ledger-lab-title">
+                Lab
+              </h2>
+              <span className="kicker">
+                {pad(lab.length)} PERSONAL PROJECT
+                {lab.length === 1 ? '' : 'S'}
+              </span>
+            </div>
+            <ul className="roll">
+              {lab.map((item) => (
+                <li className="roll-item" key={item.id}>
+                  <Link
+                    to={`/lab/${item.id}`}
+                    className="lab-card"
+                    data-inspect
+                    aria-label={`Open lab entry ${item.ref} ${item.name}, personal project, ${item.status}`}
+                  >
+                    <span className="roll-card__frame">
+                      <img
+                        src={item.plateImg}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span className="roll-card__tag">LAB {item.ref}</span>
+                      <span
+                        className={`roll-card__status ${item.status === 'LIVE' ? 'is-live' : ''}`}
+                      >
+                        {item.status}
+                      </span>
+                    </span>
+                    <span className="lab-card__name">{item.name}</span>
+                    <span className="roll-card__proj">{item.line}</span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </section>
 
