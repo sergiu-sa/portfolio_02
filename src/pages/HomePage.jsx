@@ -7,9 +7,10 @@ import Hero from '../components/Hero.jsx';
 import SubjectBrief from '../components/SubjectBrief.jsx';
 import EvidenceBand from '../components/EvidenceBand.jsx';
 import BroadcastIntercept from '../components/BroadcastIntercept.jsx';
+import LabSection from '../components/LabSection.jsx';
 import CustodyFooter from '../components/CustodyFooter.jsx';
 import { MottoStrip } from '../components/Motto.jsx';
-import { evidence } from '../data.js';
+import { evidence, lab } from '../data.js';
 import { useParallax } from '../hooks/useParallax.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 
@@ -143,6 +144,8 @@ export default function HomePage() {
               ))}
             </ul>
           </section>
+
+          <LabSection entries={lab} />
 
           <BroadcastIntercept />
 
