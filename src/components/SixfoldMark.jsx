@@ -69,12 +69,12 @@ export default function SixfoldMark({
     };
   }, [viewBox]);
 
-  const mounted = useRef(false);
+  // compares keys rather than skipping the first run: StrictMode runs effects
+  // twice in dev, and a mount flag would plot before the scroll does
+  const lastKey = useRef(plotKey);
   useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
+    if (lastKey.current === plotKey) return;
+    lastKey.current = plotKey;
     if (!REDUCED) plot(ref.current);
   }, [plotKey]);
 
