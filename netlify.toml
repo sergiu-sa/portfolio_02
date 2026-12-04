@@ -9,8 +9,8 @@
 # which Netlify copies to the publish root at build time. The same file proxies
 # /lab-live/* to the lab's own site, so its posters run as this site.
 
-# A poster running as this site could ask for the camera or the microphone in
-# its name. No page here uses either.
+# This site's own pages use neither, and a poster framed in one can't either.
+# Netlify doesn't add custom headers to the proxied /lab-live/* pages.
 [[headers]]
   for = "/*"
   [headers.values]
