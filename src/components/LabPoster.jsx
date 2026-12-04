@@ -45,6 +45,9 @@ export default function LabPoster({ item }) {
   const stopRef = useRef(null);
   const waiting = useRef([]);
   const focusAfter = useRef(null);
+  // time spent waiting for the first frame; it starts over once the frame's
+  // page has loaded, because on a slow line the picture and font come after
+  const waited = useRef(0);
 
   const load = () => {
     setSaid(LOADING);
@@ -107,15 +110,15 @@ export default function LabPoster({ item }) {
       setSaid(why);
       setMode('still');
     };
-    let waited = 0;
+    waited.current = 0;
     const every = setInterval(() => {
       // a hidden tab doesn't draw, so it doesn't count toward giving up
       if (document.hidden) return;
       const sketch = sketchIn(frameRef.current);
       if (!sketch) {
-        waited += POLL_MS;
+        waited.current += POLL_MS;
         if (mode === 'live') halt(STOPPED);
-        else if (waited >= GIVE_UP_MS) halt(FAILED);
+        else if (waited.current >= GIVE_UP_MS) halt(FAILED);
         return;
       }
       if (mode === 'loading') {
@@ -162,12 +165,15 @@ export default function LabPoster({ item }) {
           fetchPriority="high"
           decoding="async"
         />
+        {/* the frame is invisible until the sketch draws, and takes no focus till then */}
         {mode !== 'still' && (
           <iframe
             ref={frameRef}
             src={poster.live}
             title={`${item.name}, running live`}
             allow="camera 'none'; microphone 'none'"
+            inert={mode !== 'live'}
+            onLoad={() => (waited.current = 0)}
           />
         )}
         {mode === 'still' && (

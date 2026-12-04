@@ -333,6 +333,29 @@ describe('LabPage for a poster', () => {
     expect(statusOf(container)).toHaveTextContent(failed);
   });
 
+  it('gives a poster whose page has loaded another 15 seconds to draw', () => {
+    vi.useFakeTimers();
+    renderAt('/lab/symmetry');
+    fireEvent.click(screen.getByRole('button', { name: /run the poster/i }));
+    act(() => vi.advanceTimersByTime(10000));
+    fireEvent.load(screen.getByTitle(frameTitle));
+    act(() => vi.advanceTimersByTime(14000));
+    expect(document.querySelector('iframe')).not.toBeNull();
+    act(() => vi.advanceTimersByTime(1500));
+    expect(document.querySelector('iframe')).toBeNull();
+  });
+
+  it('keeps the frame out of reach while it is invisible, until the sketch has drawn', () => {
+    vi.useFakeTimers();
+    renderAt('/lab/symmetry');
+    fireEvent.click(screen.getByRole('button', { name: /run the poster/i }));
+    const frame = screen.getByTitle(frameTitle);
+    expect(frame).toHaveAttribute('inert');
+    fakeSketch(frame.contentWindow);
+    act(() => vi.advanceTimersByTime(250));
+    expect(frame).not.toHaveAttribute('inert');
+  });
+
   it('pauses the sketch while the poster is off screen', () => {
     vi.useFakeTimers();
     let watch;
