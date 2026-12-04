@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import LabSection from './LabSection.jsx';
 import { lab } from '../data.js';
 
@@ -20,10 +20,26 @@ const third = { ...second, id: 'third', name: 'third entry', line: 'Third.' };
 function renderSection(entries) {
   return render(
     <MemoryRouter>
-      <LabSection entries={entries} />
+      <Routes>
+        <Route path="/" element={<LabSection entries={entries} />} />
+        <Route path="/lab/:id" element={<div>LAB ENTRY ROUTE</div>} />
+      </Routes>
     </MemoryRouter>,
   );
 }
+
+// a finger dragged sideways across the window, from one x to another
+function swipe(from, to, pointerType = 'touch') {
+  const win = document.querySelector('.lab-window');
+  fireEvent.pointerDown(win, { pointerType, clientX: from });
+  fireEvent.pointerUp(win, { pointerType, clientX: to });
+  return win;
+}
+
+const shown = () =>
+  screen.getByRole('tab', { selected: true }).textContent.includes('second')
+    ? 'second'
+    : 'taplog';
 
 describe('LabSection', () => {
   it('names the section and links the window to the entry', () => {
@@ -44,15 +60,18 @@ describe('LabSection', () => {
       'href',
       '/lab/taplog',
     );
-    for (const [name, href] of [
-      [/guide/i, taplog.guide],
-      [/code/i, taplog.repo],
-    ]) {
-      const link = screen.getByRole('link', { name });
+    for (const { label, href } of taplog.links) {
+      const link = screen.getByRole('link', {
+        name: (name) => name.toLowerCase().startsWith(label.toLowerCase()),
+      });
       expect(link).toHaveAttribute('href', href);
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noreferrer');
       expect(link).toHaveTextContent('(opens in a new tab)');
+      expect(link.querySelector('.arrow')).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
     }
   });
 
@@ -116,5 +135,54 @@ describe('LabSection', () => {
     await user.keyboard('{Home}');
     expect(a).toHaveFocus();
     expect(a).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('swipes to the next entry leftward and back rightward, past 40 px only', () => {
+    renderSection([taplog, second]);
+    swipe(200, 170);
+    expect(shown()).toBe('taplog');
+    swipe(200, 150);
+    expect(shown()).toBe('second');
+    swipe(150, 200);
+    expect(shown()).toBe('taplog');
+  });
+
+  it('stops at the first and the last entry', () => {
+    renderSection([taplog, second]);
+    swipe(150, 200);
+    expect(shown()).toBe('taplog');
+    swipe(200, 150);
+    swipe(200, 150);
+    expect(shown()).toBe('second');
+  });
+
+  it('leaves a mouse drag alone', () => {
+    renderSection([taplog, second]);
+    swipe(200, 100, 'mouse');
+    expect(shown()).toBe('taplog');
+  });
+
+  it('does not follow the link at the end of a swipe, only on a tap', () => {
+    renderSection([taplog, second]);
+    fireEvent.click(swipe(200, 150));
+    expect(screen.queryByText('LAB ENTRY ROUTE')).toBeNull();
+    fireEvent.click(swipe(200, 195));
+    expect(screen.getByText('LAB ENTRY ROUTE')).toBeInTheDocument();
+  });
+
+  // a browser may send no click at all after a swipe
+  it('follows the next mouse or keyboard click after a swipe that ended without one', () => {
+    const inputs = {
+      mouse: (win) => fireEvent.pointerDown(win, { pointerType: 'mouse' }),
+      keyboard: (win) => fireEvent.keyDown(win, { key: 'Enter' }),
+    };
+    for (const [input, start] of Object.entries(inputs)) {
+      const { unmount } = renderSection([taplog, second]);
+      const win = swipe(200, 150);
+      start(win);
+      fireEvent.click(win);
+      expect(screen.queryByText('LAB ENTRY ROUTE'), input).not.toBeNull();
+      unmount();
+    }
   });
 });

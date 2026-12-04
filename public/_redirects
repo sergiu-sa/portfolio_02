@@ -1,1 +1,5 @@
+# the lab's live posters, served from this site so a page can press their keys;
+# remove the rule below before the lab's Vercel project is deleted or renamed,
+# or whoever claims the name next runs their code as this site
+/lab-live/*  https://oltenks-lab.vercel.app/:splat  200
 /*  /index.html  200

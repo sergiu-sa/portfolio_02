@@ -14,7 +14,7 @@ const SWIPE_PX = 40;
 
 // The Lab's window: a link to the shown entry, drawn on a canvas where one is
 // available, otherwise the entry's picture as a plain image.
-export default function LabWindow({ entries, active, onSwipe }) {
+export default function LabWindow({ entries, active, dir = 0, onSwipe }) {
   const linkRef = useRef(null);
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
@@ -67,24 +67,38 @@ export default function LabWindow({ entries, active, onSwipe }) {
           else gsap.ticker.remove(tick);
         },
       });
-      const open = (e) => {
-        if (e.pointerType !== 'touch') engine.setHover(true);
+      // open while the mouse rests on it or the keyboard is on it, so losing
+      // one of the two doesn't fold the window shut under the other
+      let pointer = false;
+      let keyboard = false;
+      const sync = () => engine.setHover(pointer || keyboard);
+      const enter = (e) => {
+        pointer = e.pointerType !== 'touch';
+        sync();
       };
-      const close = () => engine.setHover(false);
+      const leave = () => {
+        pointer = false;
+        sync();
+      };
       const focus = () => {
-        if (link.matches(':focus-visible')) engine.setHover(true);
+        keyboard = link.matches(':focus-visible');
+        sync();
       };
-      link.addEventListener('pointerenter', open);
-      link.addEventListener('pointerleave', close);
+      const blur = () => {
+        keyboard = false;
+        sync();
+      };
+      link.addEventListener('pointerenter', enter);
+      link.addEventListener('pointerleave', leave);
       link.addEventListener('focus', focus);
-      link.addEventListener('blur', close);
+      link.addEventListener('blur', blur);
       stopMotion = () => {
         watch.kill();
         gsap.ticker.remove(tick);
-        link.removeEventListener('pointerenter', open);
-        link.removeEventListener('pointerleave', close);
+        link.removeEventListener('pointerenter', enter);
+        link.removeEventListener('pointerleave', leave);
         link.removeEventListener('focus', focus);
-        link.removeEventListener('blur', close);
+        link.removeEventListener('blur', blur);
       };
     }
 
@@ -102,9 +116,9 @@ export default function LabWindow({ entries, active, onSwipe }) {
     const before = shownRef.current;
     shownRef.current = active;
     if (before !== active) {
-      engineRef.current?.setActive(active, Math.sign(active - before));
+      engineRef.current?.setActive(active, dir);
     }
-  }, [active]);
+  }, [active, dir]);
 
   // a sideways swipe on a touch screen changes the entry; the tap that ends it
   // must not also follow the link
@@ -112,9 +126,13 @@ export default function LabWindow({ entries, active, onSwipe }) {
     const link = linkRef.current;
     let startX = null;
     let swiped = false;
+    // a browser may send no click after a swipe, so any new press clears it
     const down = (e) => {
+      swiped = false;
       if (e.pointerType !== 'touch') return;
       startX = e.clientX;
+    };
+    const key = () => {
       swiped = false;
     };
     const up = (e) => {
@@ -138,11 +156,13 @@ export default function LabWindow({ entries, active, onSwipe }) {
     link.addEventListener('pointerup', up);
     link.addEventListener('pointercancel', cancel);
     link.addEventListener('click', click);
+    link.addEventListener('keydown', key);
     return () => {
       link.removeEventListener('pointerdown', down);
       link.removeEventListener('pointerup', up);
       link.removeEventListener('pointercancel', cancel);
       link.removeEventListener('click', click);
+      link.removeEventListener('keydown', key);
     };
   }, []);
 

@@ -488,15 +488,18 @@ export const evidenceById = Object.fromEntries(
 export const labIntro = 'Things I build for myself.';
 
 const tl = '/assets/lab/taplog';
+const sd = '/assets/lab/symmetry';
 
 export const lab = [
   {
     id: 'taplog',
     ref: 'L-01',
     name: 'taplog',
+    face: 'schibsted',
     year: '2026',
     status: 'LIVE',
     line: 'Like tap to pay, but for habits.',
+    sections: ['tap', 'gallery', 'built'],
     steps: [
       {
         title: 'A sticker for each habit',
@@ -596,13 +599,61 @@ export const lab = [
       'GSAP',
       'Tailwind CSS 4',
     ],
-    guide: 'https://taplog-lemon.vercel.app/guide',
-    repo: 'https://github.com/sergiu-sa/taplog',
+    links: [
+      { label: 'Guide', href: 'https://taplog-lemon.vercel.app/guide' },
+      { label: 'Code', href: 'https://github.com/sergiu-sa/taplog' },
+    ],
     plateImg: `${tl}/today-desktop.webp`,
     kind: 'App',
     windowImg: {
       wide: `${tl}/window-wide.webp`,
       tall: `${tl}/window-tall.webp`,
+    },
+  },
+  {
+    id: 'symmetry',
+    ref: 'L-02',
+    name: 'the symmetry of diplomacy',
+    face: 'sixfold',
+    year: '2026',
+    status: 'LIVE',
+    line: 'A still room where only the window moves.',
+    sections: ['poster', 'built'],
+    poster: {
+      title: 'The keys',
+      note: 'It plays on its own; the keys under the poster take over.',
+      still: {
+        src: `${sd}/poster-1552.webp`,
+        srcSet: `${sd}/poster-1552.webp 1552w, ${sd}/poster-3104.webp 3104w`,
+        alt: 'The poster: twins sit at a table in a dark green room, pointing revolvers at each other. Behind them the tall window is cut into panes of different sizes, and the panes show the twins and their revolvers again, bigger.',
+      },
+      // served from this site through the /lab-live/ proxy in public/_redirects
+      live: '/lab-live/sketches/01-the-symmetry-of-diplomacy/',
+      keys: [
+        { key: '0', label: 'loop' },
+        { key: '1', label: 'beats' },
+        { key: '2', label: 'reply' },
+        { key: '3', label: 'waves' },
+        { key: '4', label: 'swing' },
+        { key: '5', label: 'standoff' },
+        { key: 'd', label: 'tunnel' },
+        { key: 'r', label: 'spiral' },
+        { key: 't', label: 'trails' },
+        { key: 'h', label: 'haze' },
+        { key: 'b', label: 'breathe' },
+      ],
+    },
+    brief: [
+      'A still image of a room where only the window is alive. The twins at the table are what the picture is about, so they hold still, and the window moves instead. Its bars slide on springs: as one column or row opens, its neighbours fold up like an accordion, and every pane shows its own zoomed or shifted slice of the view. The view is a closer crop of the same scene, so the twins repeat through the glass. The tunnel key puts the room itself outside the window, so it repeats inside itself, opening from the guns.',
+      'It is one p5.js sketch on a 1552 by 1008 canvas. The room is an image with its window glass cut out to transparency, drawn over the moving panes, so the people and curtains stay in front. Five motions move the bars: beats, reply, waves, swing and standoff. Until a key is pressed it plays a loop of about two and a quarter minutes through the view and the tunnel, and 0 hands back to that loop. The cut-out comes from a Python script that turns a painted mask into transparency.',
+    ],
+    stack: ['p5.js 1.11', 'JavaScript', 'Canvas 2D', 'Python', 'Vercel'],
+    links: [{ label: 'Live', href: 'https://oltenks-lab.vercel.app/01' }],
+    plateImg: `${sd}/poster-1552.webp`,
+    kind: 'Poster',
+    windowImg: {
+      wide: `${sd}/window-wide.webp`,
+      tall: `${sd}/window-tall.webp`,
     },
   },
 ];
